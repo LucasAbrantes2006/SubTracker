@@ -1,0 +1,44 @@
+{% extends "assinaturas/base.html" %}
+
+{% block title %}Criar conta | SubTracker{% endblock %}
+
+{% block content %}
+<!-- Formulário de cadastro fornecido pelo Django. -->
+<div class="row justify-content-center py-4 py-md-5">
+  <div class="col-12 col-sm-10 col-md-7 col-lg-5">
+    <div class="card">
+      <div class="card-body p-4">
+        <h1 class="h3 fw-bold">Crie sua conta</h1>
+        <p class="text-secondary">Organize suas assinaturas em um só lugar.</p>
+
+        <form method="post">
+          {% csrf_token %}
+
+          {% for field in form %}
+            <div class="mb-3">
+              <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+              <input
+                type="{{ field.field.widget.input_type }}"
+                name="{{ field.html_name }}"
+                id="{{ field.id_for_label }}"
+                class="form-control"
+                required
+              >
+              {% for error in field.errors %}
+                <div class="text-danger small">{{ error }}</div>
+              {% endfor %}
+            </div>
+          {% endfor %}
+
+          <button class="btn btn-primary w-100" type="submit">Criar conta</button>
+        </form>
+
+        <!-- Link para voltar à página de login. -->
+        <p class="text-center text-secondary mt-3 mb-0">
+          Já possui conta? <a href="{% url 'assinaturas:login' %}">Entrar</a>
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

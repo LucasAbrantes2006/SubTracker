@@ -1,0 +1,82 @@
+{% extends "assinaturas/base.html" %}
+
+{% block title %}Painel | SubTracker{% endblock %}
+
+{% block content %}
+<!-- Título da página e atalho para cadastrar uma assinatura. -->
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h1 class="h3 fw-bold">Painel</h1>
+    <p class="text-secondary">Resumo das suas assinaturas ativas.</p>
+  </div>
+  <a class="btn btn-primary" href="{% url 'assinaturas:assinatura_criar' %}">Nova assinatura</a>
+</div>
+
+<!-- Mostra a quantidade de assinaturas e a projeção de gastos. -->
+<div class="row g-3 mb-4">
+  <div class="col-12 col-md-4">
+    <div class="card">
+      <div class="card-body">
+        <p class="text-secondary">Assinaturas ativas</p>
+        <div class="display-6 fw-bold">{{ total_ativas }}</div>
+      </div>
+    </div>
+  </div>
+
+  {% for item in projecoes %}
+    <div class="col-12 col-md-4">
+      <div class="card">
+        <div class="card-body">
+          <p class="text-secondary">Projeção mensal · {{ item.moeda }}</p>
+          <div class="h3 fw-bold money">{{ item.mensal|floatformat:2 }} {{ item.moeda }}</div>
+          <p class="text-secondary money">Anual: {{ item.anual|floatformat:2 }} {{ item.moeda }}</p>
+        </div>
+      </div>
+    </div>
+  {% empty %}
+    <div class="col-12 col-md-8">
+      <div class="card">
+        <div class="card-body">Cadastre uma assinatura ativa para ver as projeções.</div>
+      </div>
+    </div>
+  {% endfor %}
+</div>
+
+<!-- Tabela com as próximas cobranças cadastradas. -->
+<div class="card">
+  <div class="card-header bg-white">
+    <h2 class="h5 mb-0">Próximas renovações</h2>
+  </div>
+  <div class="table-responsive">
+    <table class="table table-hover mb-0">
+      <thead>
+        <tr>
+          <th>Serviço</th>
+          <th>Categoria</th>
+          <th>Próxima cobrança</th>
+          <th class="text-end">Valor</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for assinatura in proximas_renovacoes %}
+          <tr>
+            <td>{{ assinatura.nome_servico }}</td>
+            <td>{{ assinatura.categoria.nome }}</td>
+            <td>{{ assinatura.data_renovacao|date:"d/m/Y" }}</td>
+            <td class="text-end money">{{ assinatura.valor|floatformat:2 }} {{ assinatura.moeda }}</td>
+          </tr>
+        {% empty %}
+          <tr>
+            <td colspan="4" class="text-center text-secondary">Nenhuma renovação futura cadastrada.</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Explica que moedas diferentes não são convertidas ou somadas. -->
+<p class="small text-secondary mt-3">
+  Os valores de moedas diferentes são exibidos separadamente.
+</p>
+{% endblock %}
