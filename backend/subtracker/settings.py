@@ -110,9 +110,9 @@ STORAGES = {
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
-LOGIN_URL = 'login'
-LOGIN_REDIRECT_URL = 'dashboard'
-LOGOUT_REDIRECT_URL = 'login'
+LOGIN_URL = 'assinaturas:login'
+LOGIN_REDIRECT_URL = 'assinaturas:dashboard'
+LOGOUT_REDIRECT_URL = 'assinaturas:login'
 
 AWESOMEAPI_URL = os.getenv('AWESOMEAPI_URL', 'https://economia.awesomeapi.com.br')
 
