@@ -39,7 +39,7 @@ def assinaturas_do_usuario(request):
     return Assinatura.objects.filter(usuario=request.user).select_related("categoria")
 
 
-# Aplica os filtros usados na lista e no relatório.
+# Aplica os filtros usados na lista e no relatório. (serviço, categoria, status e datas inicial/final de renovação)
 def filtrar_assinaturas(request):
     assinaturas = assinaturas_do_usuario(request)
 
@@ -92,12 +92,12 @@ def filtrar_assinaturas(request):
 # Exibe o formulário de login e inicia a sessão quando os dados estão corretos.
 @require_http_methods(["GET", "POST"])
 def login(request):
-    if request.user.is_authenticated:
+    if request.user.is_authenticated:   # se o usuário estiver logado, redireciona para o dashboard
         return redirect("assinaturas:dashboard")
 
     form = AuthenticationForm(request, data=request.POST or None)
-    if request.method == "POST" and form.is_valid():
-        iniciar_sessao(request, form.get_user())
+    if request.method == "POST" and form.is_valid():    # se a requisição for POST e o formulário for válido, o usuário pode entrar
+        iniciar_sessao(request, form.get_user())    # autenticação do django (iniciar_sessao = login do django)
         proximo = request.POST.get("next") or request.GET.get("next")
         if proximo and url_has_allowed_host_and_scheme(
             proximo, allowed_hosts={request.get_host()}
@@ -108,34 +108,34 @@ def login(request):
     return render(request, "assinaturas/login.html", {"form": form})
 
 
-# Cria uma conta usando o formulário de usuário que já vem com o Django.
+# Cria uma conta usando o formulário de usuário nativo do Django.
 @require_http_methods(["GET", "POST"])
 def cadastro(request):
-    if request.user.is_authenticated:
+    if request.user.is_authenticated:   # se o usuário estiver logado, redireciona para o dashboard
         return redirect("assinaturas:dashboard")
-
+            # formulário nativo do Django
     form = UserCreationForm(request.POST or None)
-    if request.method == "POST" and form.is_valid():
+    if request.method == "POST" and form.is_valid():    # a requisição for POST e o formulário for válido, Django cria o usuário no banco
         form.save()
-        messages.success(request, "Cadastro concluído. Entre com sua conta.")
-        return redirect("assinaturas:login")
+        messages.success(request, "Cadastro concluído. Entre com sua conta.") 
+        return redirect("assinaturas:login")    # direciona para a tela de login
 
     return render(request, "assinaturas/cadastro.html", {"form": form})
 
 
 # Encerra a sessão somente quando o usuário envia o formulário de logout.
-@login_required
-@require_POST
+@login_required    # exige que o usuário esteja autenticado
+@require_POST    # exije requisição POST
 def logout(request):
-    encerrar_sessao(request)
-    return redirect("assinaturas:login")
+    encerrar_sessao(request)    # encerra a sessão autenticada
+    return redirect("assinaturas:login")    # direciona para a tela de login após o logout
 
 
 # Mostra o resumo financeiro e as próximas renovações.
 @login_required
 def dashboard(request):
-    ativas = assinaturas_do_usuario(request).filter(status=True)
-    totais = {}
+    ativas = assinaturas_do_usuario(request).filter(status=True)    # busca apenas por assinaturas ativas
+    totais = {}    # cria um dicionário para os totais
 
     # Soma as projeções mensais sem misturar moedas diferentes.
     for assinatura in ativas:
@@ -163,12 +163,13 @@ def dashboard(request):
     }
     return render(request, "assinaturas/dashboard.html", dados)
 
+# CRUD das assinaturas 
 
-# Lista as assinaturas, aplicando os filtros e mostrando 12 por página.
+# Lista as assinaturas
 @login_required
 def assinatura_lista(request):
     assinaturas = filtrar_assinaturas(request)
-    pagina = Paginator(assinaturas, 12).get_page(request.GET.get("pagina"))
+    pagina = Paginator(assinaturas, 12).get_page(request.GET.get("pagina"))    # mostrando 12 assinaturas por página
     categorias = Categoria.objects.filter(usuario=request.user)
     filtros_url = request.GET.copy()
 
@@ -191,9 +192,9 @@ def assinatura_lista(request):
 @login_required
 @require_http_methods(["GET", "POST"])
 def assinatura_criar(request):
-    form = AssinaturaForm(request.POST or None, usuario=request.user)
+    form = AssinaturaForm(request.POST or None, usuario=request.user)    # cria o formulário
 
-    if request.method == "POST" and form.is_valid():
+    if request.method == "POST" and form.is_valid():    # se a requisição for POST e o formulário for válido: salva a assinatura no banco
         assinatura = form.save(commit=False)
         assinatura.usuario = request.user
         assinatura.save()
@@ -211,7 +212,7 @@ def assinatura_criar(request):
 @login_required
 @require_http_methods(["GET", "POST"])
 def assinatura_editar(request, pk):
-    assinatura = get_object_or_404(assinaturas_do_usuario(request), pk=pk)
+    assinatura = get_object_or_404(assinaturas_do_usuario(request), pk=pk)    # se não encontrar a própria assinatura, retorna 404
     form = AssinaturaForm(
         request.POST or None,
         instance=assinatura,
@@ -234,7 +235,7 @@ def assinatura_editar(request, pk):
 @login_required
 @require_http_methods(["GET", "POST"])
 def assinatura_excluir(request, pk):
-    assinatura = get_object_or_404(assinaturas_do_usuario(request), pk=pk)
+    assinatura = get_object_or_404(assinaturas_do_usuario(request), pk=pk)    # localiza a assinatura
 
     if request.method == "POST":
         assinatura.delete()
@@ -258,14 +259,15 @@ def categoria_lista(request):
         {"categorias": categorias},
     )
 
+# CRUD das categorias
 
 # Cria uma categoria vinculada à pessoa conectada.
 @login_required
 @require_http_methods(["GET", "POST"])
 def categoria_criar(request):
-    form = CategoriaForm(request.POST or None, usuario=request.user)
+    form = CategoriaForm(request.POST or None, usuario=request.user)    # o formulário recebe o usuário
 
-    if request.method == "POST" and form.is_valid():
+    if request.method == "POST" and form.is_valid():    # se a requisição for POST e o usuário for válido, salva a categoria no banco
         categoria = form.save(commit=False)
         categoria.usuario = request.user
         categoria.save()
@@ -283,7 +285,7 @@ def categoria_criar(request):
 @login_required
 @require_http_methods(["GET", "POST"])
 def categoria_editar(request, pk):
-    categoria = get_object_or_404(Categoria, pk=pk, usuario=request.user)
+    categoria = get_object_or_404(Categoria, pk=pk, usuario=request.user)    # localiza a categoria da pessoa ou 404 se não encontrar
     form = CategoriaForm(
         request.POST or None,
         instance=categoria,
@@ -309,7 +311,7 @@ def categoria_excluir(request, pk):
     categoria = get_object_or_404(Categoria, pk=pk, usuario=request.user)
 
     if request.method == "POST":
-        if categoria.assinaturas.exists():
+        if categoria.assinaturas.exists():    # verifica se a categoria tem assinaturas vinculadas antes de excluir
             messages.error(
                 request,
                 "Esta categoria possui assinaturas vinculadas e não pode ser excluída.",
@@ -394,13 +396,14 @@ def proteger_texto_csv(valor):
 @login_required
 def relatorio_csv(request):
     assinaturas = filtrar_assinaturas(request)
-    resposta = HttpResponse(content_type="text/csv; charset=utf-8")
+    resposta = HttpResponse(content_type="text/csv; charset=utf-8")    # resposta HTTP com o conteudo CSV
     resposta["Content-Disposition"] = (
         'attachment; filename="relatorio-assinaturas.csv"'
     )
     resposta.write("\ufeff")
 
-    escritor = csv.writer(resposta)
+    escritor = csv.writer(resposta)    # escreve os dados no CSV
+    # percorre as colunas do CSV e escreve o cabeçalho com os nomes das colunas
     escritor.writerow(
         [
             "Serviço",
