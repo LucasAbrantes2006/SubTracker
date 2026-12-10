@@ -1,0 +1,78 @@
+### Colecao de requisicoes da API REST - SubTracker
+### Pode ser usada na extensao REST Client do VS Code ou adaptada para Postman / Insomnia / curl
+
+@baseUrl = http://127.0.0.1:8000
+@token = COLE_SEU_ACCESS_TOKEN_AQUI
+
+### 1. Obter token JWT (login)
+POST {{baseUrl}}/api/token/
+Content-Type: application/json
+
+{
+  "username": "seu_usuario",
+  "password": "sua_senha"
+}
+
+### 2. Ver dados do usuario logado
+GET {{baseUrl}}/api/usuario/me/
+Authorization: Bearer {{token}}
+
+### 3. Listar categorias
+GET {{baseUrl}}/api/categorias/
+Authorization: Bearer {{token}}
+
+### 4. Listar todas as assinaturas do usuario
+GET {{baseUrl}}/api/assinaturas/
+Authorization: Bearer {{token}}
+
+### 5. Filtrar assinaturas por moeda e status
+GET {{baseUrl}}/api/assinaturas/?moeda=USD&status=ativa
+Authorization: Bearer {{token}}
+
+### 6. Criar nova assinatura
+POST {{baseUrl}}/api/assinaturas/
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "nome_servico": "DigitalOcean",
+  "valor": "15.00",
+  "moeda": "USD",
+  "ciclo_cobranca": "Mensal",
+  "status": true,
+  "data_renovacao": "2026-12-20",
+  "categoria": 3,
+  "observacoes": "Servidor de estudos"
+}
+
+### 7. Consultar detalhes de uma assinatura por ID
+GET {{baseUrl}}/api/assinaturas/1/
+Authorization: Bearer {{token}}
+
+### 8. Atualizar uma assinatura (PUT)
+PUT {{baseUrl}}/api/assinaturas/1/
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "nome_servico": "DigitalOcean Droplet",
+  "valor": "18.00",
+  "moeda": "USD",
+  "ciclo_cobranca": "Mensal",
+  "status": true,
+  "data_renovacao": "2026-12-20",
+  "categoria": 3,
+  "observacoes": "Plano atualizado"
+}
+
+### 9. Desativar uma assinatura (acao personalizada)
+POST {{baseUrl}}/api/assinaturas/1/desativar/
+Authorization: Bearer {{token}}
+
+### 10. Consultar projecao financeira em BRL (com AwesomeAPI)
+GET {{baseUrl}}/api/relatorios/projecao/
+Authorization: Bearer {{token}}
+
+### 11. Excluir uma assinatura
+DELETE {{baseUrl}}/api/assinaturas/1/
+Authorization: Bearer {{token}}
