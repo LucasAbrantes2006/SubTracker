@@ -212,7 +212,7 @@ Plano de integração com a AwesomeAPI: [`docs/api/plano_integracao.md`](docs/ap
 | --- | --- |
 | `README.md` | Apresentação do projeto e instruções |
 | `images/` | Logotipo e imagens usadas no README |
-| `backend/` | Código Django, ainda vazio na Fase 1 |
+| `backend/` | Camada inicial Django de assinaturas e templates; configuração do projeto pendente |
 | `docs/` | Toda a documentação da Fase 1 |
 | `docs/modelagem/diagramas/` | Arquivos editáveis dos diagramas e as versões exportadas |
 | `requirements/` | Lista de dependências |
@@ -237,7 +237,7 @@ Na Fase 2 serão criadas as pastas `docs/seguranca/` (relatórios SAST e DAST) e
 
 ## 8. Como executar
 
-Na Fase 1 ainda não existe código para rodar. Os passos abaixo são os previstos para a Fase 2 e serão atualizados quando o projeto Django estiver no repositório.
+O backend contém a camada inicial de interface Django, mas ainda não possui configuração do projeto, dependências ou migrações para execução. Os passos abaixo continuam previstos para a conclusão da Fase 2.
 
 ### Pré-requisitos
 
