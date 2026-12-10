@@ -1,5 +1,6 @@
 from drf_spectacular.utils import extend_schema
-from rest_framework import permissions, viewsets
+from django.db.models import ProtectedError
+from rest_framework import permissions, status, viewsets
 from rest_framework.decorators import action, api_view, permission_classes
 from rest_framework.response import Response
 from assinaturas.cotacoes import buscar_cotacoes, calcular_projecao
@@ -11,6 +12,25 @@ class CategoriaViewSet(viewsets.ModelViewSet):
     queryset = Categoria.objects.all()
     serializer_class = CategoriaSerializer
     permission_classes = [permissions.IsAuthenticated]
+
+    def get_queryset(self):
+        # Cada usuário vê apenas as próprias categorias.
+        if not self.request.user.is_authenticated:
+            return Categoria.objects.none()
+        return Categoria.objects.filter(usuario=self.request.user)
+
+    def perform_create(self, serializer):
+        serializer.save(usuario=self.request.user)
+
+    def destroy(self, request, *args, **kwargs):
+        # Categoria com assinaturas vinculadas não pode ser excluída (PROTECT).
+        try:
+            return super().destroy(request, *args, **kwargs)
+        except ProtectedError:
+            return Response(
+                {'detail': 'Não é possível excluir uma categoria que possui assinaturas.'},
+                status=status.HTTP_409_CONFLICT,
+            )
 
 
 class AssinaturaViewSet(viewsets.ModelViewSet):

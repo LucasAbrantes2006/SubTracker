@@ -1,3 +1,5 @@
+from decimal import Decimal
+
 from django.conf import settings
 from django.core.validators import MinValueValidator
 from django.db import models
@@ -81,3 +83,41 @@ class Assinatura(models.Model):
     def __str__(self):
         # Mostra o nome do serviço como identificação da assinatura.
         return self.nome_servico
+
+    def valor_mensal_original(self):
+        # Converte o valor do ciclo para o equivalente mensal, na moeda original.
+        meses = {
+            self.Ciclo.MENSAL: 1,
+            self.Ciclo.TRIMESTRAL: 3,
+            self.Ciclo.SEMESTRAL: 6,
+            self.Ciclo.ANUAL: 12,
+        }[self.ciclo_cobranca]
+        return self.valor / Decimal(meses)
+
+
+# Guarda a última cotação consultada de uma moeda estrangeira em relação ao real.
+class Cotacao(models.Model):
+    # Só moedas estrangeiras têm cotação, pois o BRL já é a moeda base.
+    class Moeda(models.TextChoices):
+        USD = "USD", "Dólar americano (USD)"
+        EUR = "EUR", "Euro (EUR)"
+
+    # Guarda uma única cotação por moeda, atualizada a cada consulta.
+    moeda = models.CharField(max_length=3, choices=Moeda.choices, unique=True)
+    # Quanto vale 1 unidade da moeda, em reais.
+    valor_brl = models.DecimalField(
+        max_digits=10,
+        decimal_places=4,
+        validators=[MinValueValidator(0.0001)],
+    )
+    atualizado_em = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        # Mostra as cotações em ordem de moeda.
+        ordering = ["moeda"]
+        verbose_name = "Cotação"
+        verbose_name_plural = "Cotações"
+
+    def __str__(self):
+        # Mostra a moeda e o valor em reais.
+        return f"{self.moeda} - R${self.valor_brl}"
