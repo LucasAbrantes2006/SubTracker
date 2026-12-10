@@ -1,0 +1,81 @@
+body {
+    font-family: 'Inter', Arial, sans-serif;
+    background-color: #F8FAFC;
+    color: #0F172A;
+}
+
+.navbar-subtracker {
+    background-color: #0F172A;
+}
+
+.navbar-subtracker .nav-link,
+.navbar-subtracker .navbar-brand {
+    color: #F8FAFC;
+}
+
+.navbar-subtracker .nav-link:hover {
+    color: #10B981;
+}
+
+.btn-principal {
+    background-color: #10B981;
+    border-color: #10B981;
+    color: #FFFFFF;
+}
+
+.btn-principal:hover {
+    background-color: #059669;
+    border-color: #059669;
+    color: #FFFFFF;
+}
+
+.btn-marinho {
+    background-color: #0F172A;
+    border-color: #0F172A;
+    color: #FFFFFF;
+}
+
+.btn-marinho:hover {
+    background-color: #1E293B;
+    border-color: #1E293B;
+    color: #FFFFFF;
+}
+
+.card-metrica {
+    background-color: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-radius: 10px;
+}
+
+.valor-dinheiro {
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+}
+
+.texto-secundario {
+    color: #64748B;
+}
+
+.badge-ativa {
+    background-color: #ECFDF5;
+    color: #065F46;
+}
+
+.badge-inativa {
+    background-color: #FEF2F2;
+    color: #991B1B;
+}
+
+.badge-aviso {
+    background-color: #FFFBEB;
+    color: #92400E;
+}
+
+@media print {
+    .nao-imprimir {
+        display: none !important;
+    }
+    body {
+        background-color: #FFFFFF;
+    }
+}

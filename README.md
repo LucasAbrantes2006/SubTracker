@@ -8,7 +8,7 @@
 # SubTracker
 
 [![Status](https://img.shields.io/badge/status-em_desenvolvimento-yellow)]()
-[![Versão](https://img.shields.io/badge/versão-0.1.0-blue)]()
+[![Versão](https://img.shields.io/badge/versão-1.0.0-blue)]()
 [![Licença](https://img.shields.io/badge/licença-acadêmica-lightgrey)]()
 
 **Instituição:** CEUB  
@@ -16,7 +16,7 @@
 **Disciplina:** Desenvolvimento Web  
 **Turma / Semestre:** 2026.2  
 **Professor:** Felippe Pires Ferreira  
-**Status do projeto:** Fase 1 (documentação e arquitetura)
+**Status do projeto:** Fase 2 (implementação, testes e segurança)
 
 ---
 
@@ -72,12 +72,12 @@ O SubTracker não se conecta a banco nem a cartão. Ele serve para organização
 
 | Funcionalidade | Descrição | Status |
 | --- | --- | --- |
-| Autenticação | Cadastro, login e logout; cada usuário vê apenas as próprias assinaturas | Planejada |
-| Cadastro de assinaturas | Incluir, consultar, editar e excluir assinaturas (serviço, valor, moeda, ciclo, categoria, status) | Planejada |
-| Busca e filtros | Pesquisa por categoria, status (ativa/inativa) e intervalo de data de renovação | Planejada |
-| Relatório financeiro | Projeção mensal e anual consolidada em BRL, exportável ou imprimível | Planejada |
-| Conversão de moeda | Conversão de USD/EUR para BRL com cotação da AwesomeAPI | Planejada |
-| API REST | Endpoints em JSON para assinaturas e projeção financeira | Planejada |
+| Autenticação | Cadastro, login e logout; cada usuário vê apenas as próprias assinaturas | Implementada |
+| Cadastro de assinaturas | Incluir, consultar, editar, desativar e excluir assinaturas (serviço, valor, moeda, ciclo, categoria, status) | Implementada |
+| Busca e filtros | Pesquisa por nome, categoria, status (ativa/inativa), moeda e intervalo de data de renovação | Implementada |
+| Relatório financeiro | Projeção mensal e anual consolidada em BRL, exportável em CSV e imprimível | Implementada |
+| Conversão de moeda | Conversão de USD/EUR para BRL com cotação da AwesomeAPI e fallback no banco | Implementada |
+| API REST | Endpoints em JSON com autenticação JWT e documentação Swagger/Redoc | Implementada |
 
 ### Requisitos não funcionais
 
@@ -212,7 +212,7 @@ Plano de integração com a AwesomeAPI: [`docs/api/plano_integracao.md`](docs/ap
 | --- | --- |
 | `README.md` | Apresentação do projeto e instruções |
 | `images/` | Logotipo e imagens usadas no README |
-| `backend/` | Camada inicial Django de assinaturas e templates; configuração do projeto pendente |
+| `backend/` | Código Django, ainda vazio na Fase 1 |
 | `docs/` | Toda a documentação da Fase 1 |
 | `docs/modelagem/diagramas/` | Arquivos editáveis dos diagramas e as versões exportadas |
 | `requirements/` | Lista de dependências |
@@ -237,15 +237,13 @@ Na Fase 2 serão criadas as pastas `docs/seguranca/` (relatórios SAST e DAST) e
 
 ## 8. Como executar
 
-O backend contém a camada inicial de interface Django, mas ainda não possui configuração do projeto, dependências ou migrações para execução. Os passos abaixo continuam previstos para a conclusão da Fase 2.
-
 ### Pré-requisitos
 
 - Git
 - Python 3.12+
-- PostgreSQL 16
+- PostgreSQL 16 (em produção; localmente funciona também com SQLite se `DATABASE_URL` ficar vazio)
 
-### Instalação e execução (previsto)
+### Instalação e execução local
 
 ```bash
 # 1. Clonar o repositório
@@ -254,12 +252,12 @@ cd SubTracker
 
 # 2. Criar o ambiente virtual e instalar as dependências
 python -m venv venv
-source venv/bin/activate        # no Windows: venv\Scripts\activate
+venv\Scripts\activate           # no Linux/macOS: source venv/bin/activate
 pip install -r requirements/requirements.txt
 
 # 3. Configurar as variáveis de ambiente
-cp .env.example .env
-# editar o .env com os dados do banco local
+copy .env.example .env          # no Linux/macOS: cp .env.example .env
+# editar o .env e colocar uma SECRET_KEY local
 
 # 4. Criar as tabelas e rodar o servidor
 cd backend
@@ -267,13 +265,17 @@ python manage.py migrate
 python manage.py runserver
 ```
 
-**Acesso local:** http://localhost:8000
+**Acesso local:**
+- Aplicação Web: http://127.0.0.1:8000/
+- Documentação Swagger: http://127.0.0.1:8000/api/docs/swagger/
+- Documentação Redoc: http://127.0.0.1:8000/api/docs/redoc/
+- Painel Admin: http://127.0.0.1:8000/admin/
 
 ### Implantação
 
-- **Ambiente:** a definir na Fase 2
-- **URL de produção:** a definir na Fase 2
-- **Documentação da API publicada:** a definir na Fase 2
+- **Ambiente:** Render / Railway (configurado com `Procfile`, Gunicorn, WhiteNoise e `DATABASE_URL`)
+- **URL de produção:** *(inserir após o deploy)*
+- **Documentação da API publicada:** *(inserir `<URL>/api/docs/swagger/` após o deploy)*
 
 ---
 
@@ -294,16 +296,19 @@ Os valores reais ficam só no `.env`, que não é versionado.
 
 ## 10. Testes
 
-Os testes serão escritos na Fase 2.
+Para rodar os testes automatizados (unitários e da API):
+
+```bash
+cd backend
+python manage.py test -v 2
+```
 
 | Tipo | Ferramenta | O que verifica |
 | --- | --- | --- |
-| Unitários | Django TestCase / pytest | Cálculo da projeção mensal e anual, conversão de moeda |
-| API | DRF APITestCase e coleção de requisições | Endpoints, códigos HTTP e validação |
-| Manuais | Roteiro em `tests/` | Cadastro, busca e relatório pela interface |
-| Segurança | Bandit ou Semgrep (SAST), OWASP ZAP (DAST) | Vulnerabilidades no código e na aplicação publicada |
-
-**Cobertura atual:** não medida (Fase 1).
+| Unitários | Django `TestCase` (`backend/assinaturas/tests.py`) | Cálculo mensal/anual por ciclo, conversão de moeda, fallback da AwesomeAPI, validação de formulário, isolamento entre usuários e CSV |
+| API | DRF `APITestCase` (`backend/api/tests.py`) e [`tests/requisicoes_api.http`](tests/requisicoes_api.http) | JWT, CRUD completo, filtros, ação `/desativar/`, projeção financeira e Swagger |
+| Manuais | Roteiro em [`tests/roteiro_testes.md`](tests/roteiro_testes.md) | Cadastro, busca, filtros, relatório e responsividade pela interface |
+| Segurança | Bandit (SAST) e OWASP ZAP (DAST) | Relatórios em [`docs/seguranca/relatorio_seguranca.md`](docs/seguranca/relatorio_seguranca.md) |
 
 ---
 
@@ -379,11 +384,13 @@ Cada integrante faz commits com a própria conta, para que a contribuição de t
 
 - [x] Criar repositório e estrutura de documentação
 - [x] Documento de visão, casos de uso, DER, arquitetura e contrato da API (CRUD completo)
-- [ ] Implementar models, CRUD e autenticação
-- [ ] Implementar busca, filtros e relatório
-- [ ] Integrar a AwesomeAPI com tratamento de falhas
+- [x] Implementar models, CRUD e autenticação
+- [x] Implementar busca, filtros e relatório (com impressão e exportação CSV)
+- [x] Integrar a AwesomeAPI com tratamento de falhas e contingência no banco
+- [x] Implementar API REST com JWT e Swagger/Redoc
+- [x] Rodar testes automatizados e análise SAST (Bandit)
 - [ ] Publicar a aplicação com HTTPS
-- [ ] Rodar SAST e DAST e corrigir os achados
+- [ ] Rodar análise DAST (OWASP ZAP) na URL publicada e registrar os achados
 
 ---
 
