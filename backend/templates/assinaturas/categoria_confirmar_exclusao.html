@@ -1,0 +1,27 @@
+{% extends "assinaturas/base.html" %}
+
+{% block title %}Excluir categoria | SubTracker{% endblock %}
+
+{% block content %}
+<!-- Pede confirmação antes de excluir a categoria. -->
+<div class="row justify-content-center">
+  <div class="col-12 col-md-7 col-lg-5">
+    <div class="card">
+      <div class="card-body">
+        <h1 class="h4 fw-bold">Excluir categoria?</h1>
+        <p>
+          Confirme a exclusão de <strong>{{ categoria.nome }}</strong>.
+          Categorias com assinaturas vinculadas não podem ser removidas.
+        </p>
+
+        <!-- A exclusão só acontece ao enviar este formulário. -->
+        <form method="post">
+          {% csrf_token %}
+          <a class="btn btn-outline-secondary" href="{% url 'assinaturas:categoria_lista' %}">Cancelar</a>
+          <button class="btn btn-danger" type="submit">Excluir</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

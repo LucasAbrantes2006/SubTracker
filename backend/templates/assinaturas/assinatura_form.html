@@ -1,0 +1,44 @@
+{% extends "assinaturas/base.html" %}
+
+{% block title %}{{ titulo }} | SubTracker{% endblock %}
+
+{% block content %}
+<!-- Formulário usado tanto para criar quanto para editar assinatura. -->
+<div class="row justify-content-center">
+  <div class="col-12 col-lg-8">
+    <a class="link-secondary" href="{% url 'assinaturas:assinatura_lista' %}">Voltar às assinaturas</a>
+    <h1 class="h3 fw-bold mt-2">{{ titulo }}</h1>
+
+    <div class="card">
+      <div class="card-body">
+        <form method="post">
+          {% csrf_token %}
+
+          <!-- Mostra os campos definidos no formulário Python. -->
+          {% for field in form %}
+            <div class="mb-3">
+              {% if field.name == "status" %}
+                <div class="form-check">
+                  {{ field }}
+                  <label class="form-check-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                </div>
+              {% else %}
+                <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field }}
+              {% endif %}
+
+              {% for error in field.errors %}
+                <div class="text-danger small">{{ error }}</div>
+              {% endfor %}
+            </div>
+          {% endfor %}
+
+          <!-- Botões para salvar os dados ou voltar sem alterações. -->
+          <a class="btn btn-outline-secondary" href="{% url 'assinaturas:assinatura_lista' %}">Cancelar</a>
+          <button class="btn btn-primary" type="submit">Salvar</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
