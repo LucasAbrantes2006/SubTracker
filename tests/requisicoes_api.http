@@ -38,11 +38,10 @@ Content-Type: application/json
   "nome_servico": "DigitalOcean",
   "valor": "15.00",
   "moeda": "USD",
-  "ciclo_cobranca": "Mensal",
+  "ciclo_cobranca": "mensal",
   "status": true,
   "data_renovacao": "2026-12-20",
-  "categoria": 3,
-  "observacoes": "Servidor de estudos"
+  "categoria": 3
 }
 
 ### 7. Consultar detalhes de uma assinatura por ID
@@ -58,11 +57,10 @@ Content-Type: application/json
   "nome_servico": "DigitalOcean Droplet",
   "valor": "18.00",
   "moeda": "USD",
-  "ciclo_cobranca": "Mensal",
+  "ciclo_cobranca": "mensal",
   "status": true,
   "data_renovacao": "2026-12-20",
-  "categoria": 3,
-  "observacoes": "Plano atualizado"
+  "categoria": 3
 }
 
 ### 9. Desativar uma assinatura (acao personalizada)

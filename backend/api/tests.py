@@ -11,7 +11,7 @@ class ApiSubTrackerTest(APITestCase):
     def setUp(self):
         self.user_a = User.objects.create_user(username='api_user_a', password='TestPassword123!')
         self.user_b = User.objects.create_user(username='api_user_b', password='TestPassword123!')
-        self.categoria, _ = Categoria.objects.get_or_create(nome='Nuvem')
+        self.categoria, _ = Categoria.objects.get_or_create(usuario=self.user_a, nome='Nuvem')
 
     def obter_token(self, username, password):
         resp = self.client.post('/api/token/', {'username': username, 'password': password}, format='json')
@@ -30,14 +30,14 @@ class ApiSubTrackerTest(APITestCase):
             'nome_servico': 'DigitalOcean',
             'valor': '15.00',
             'moeda': 'USD',
-            'ciclo_cobranca': 'Mensal',
+            'ciclo_cobranca': 'mensal',
             'status': True,
             'data_renovacao': '2026-12-20',
-            'categoria': self.categoria.id_categoria,
+            'categoria': self.categoria.id,
         }
         resp_post = self.client.post('/api/assinaturas/', payload, format='json')
         self.assertEqual(resp_post.status_code, status.HTTP_201_CREATED)
-        id_criado = resp_post.data['id_assinatura']
+        id_criado = resp_post.data['id']
 
         payload_invalido = dict(payload, valor='-5.00')
         resp_invalido = self.client.post('/api/assinaturas/', payload_invalido, format='json')
@@ -63,6 +63,34 @@ class ApiSubTrackerTest(APITestCase):
         resp_del = self.client.delete(f'/api/assinaturas/{id_criado}/')
         self.assertEqual(resp_del.status_code, status.HTTP_204_NO_CONTENT)
 
+    def test_categorias_isoladas_por_usuario_e_protegidas(self):
+        token = self.obter_token('api_user_a', 'TestPassword123!')
+        self.client.credentials(HTTP_AUTHORIZATION=f'Bearer {token}')
+
+        resp = self.client.post('/api/categorias/', {'nome': 'Jogos'}, format='json')
+        self.assertEqual(resp.status_code, status.HTTP_201_CREATED)
+        resp_dup = self.client.post('/api/categorias/', {'nome': 'jogos'}, format='json')
+        self.assertEqual(resp_dup.status_code, status.HTTP_400_BAD_REQUEST)
+
+        Assinatura.objects.create(
+            usuario=self.user_a, categoria=self.categoria, nome_servico='AWS',
+            valor=Decimal('30.00'), moeda='USD', ciclo_cobranca='mensal',
+            status=True, data_renovacao=date(2026, 12, 22),
+        )
+        resp_del = self.client.delete(f'/api/categorias/{self.categoria.id}/')
+        self.assertEqual(resp_del.status_code, status.HTTP_409_CONFLICT)
+
+        token_b = self.obter_token('api_user_b', 'TestPassword123!')
+        self.client.credentials(HTTP_AUTHORIZATION=f'Bearer {token_b}')
+        resp_b = self.client.get('/api/categorias/')
+        self.assertEqual(len(resp_b.data), 0)
+        payload = {
+            'nome_servico': 'X', 'valor': '5.00', 'moeda': 'BRL', 'ciclo_cobranca': 'mensal',
+            'status': True, 'data_renovacao': '2026-12-20', 'categoria': self.categoria.id,
+        }
+        resp_cat = self.client.post('/api/assinaturas/', payload, format='json')
+        self.assertEqual(resp_cat.status_code, status.HTTP_400_BAD_REQUEST)
+
     def test_usuario_nao_acessa_assinatura_de_outro_na_api(self):
         assinatura = Assinatura.objects.create(
             usuario=self.user_a,
@@ -70,14 +98,14 @@ class ApiSubTrackerTest(APITestCase):
             nome_servico='AWS',
             valor=Decimal('30.00'),
             moeda='USD',
-            ciclo_cobranca='Mensal',
+            ciclo_cobranca='mensal',
             status=True,
             data_renovacao=date(2026, 12, 22),
         )
         token_b = self.obter_token('api_user_b', 'TestPassword123!')
         self.client.credentials(HTTP_AUTHORIZATION=f'Bearer {token_b}')
 
-        resp = self.client.get(f'/api/assinaturas/{assinatura.id_assinatura}/')
+        resp = self.client.get(f'/api/assinaturas/{assinatura.id}/')
         self.assertEqual(resp.status_code, status.HTTP_404_NOT_FOUND)
 
     @patch('api.views.buscar_cotacoes')
@@ -94,7 +122,7 @@ class ApiSubTrackerTest(APITestCase):
             nome_servico='DigitalOcean',
             valor=Decimal('10.00'),
             moeda='USD',
-            ciclo_cobranca='Mensal',
+            ciclo_cobranca='mensal',
             status=True,
             data_renovacao=date(2026, 12, 22),
         )
