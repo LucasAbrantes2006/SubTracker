@@ -36,6 +36,15 @@ class AssinaturaForm(forms.ModelForm):
         super().__init__(*args, **kwargs)
         self.fields["categoria"].queryset = Categoria.objects.filter(usuario=usuario)
 
+    def clean_valor(self):
+        # O valor da assinatura precisa ser maior que zero.
+        valor = self.cleaned_data["valor"]
+
+        if valor <= 0:
+            raise forms.ValidationError("O valor deve ser maior que zero.")
+
+        return valor
+
 
 # Formulário simples para criar ou alterar uma categoria.
 class CategoriaForm(forms.ModelForm):
