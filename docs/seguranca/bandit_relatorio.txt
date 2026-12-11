@@ -1,11 +1,11 @@
-Run started:2026-12-09 21:45:58.552605+00:00
+Run started:2026-12-11 01:37:29.905326+00:00
 
 Test results:
 >> Issue: [B106:hardcoded_password_funcarg] Possible hardcoded password: 'TestPassword123!'
    Severity: Low   Confidence: Medium
    CWE: CWE-259 (https://cwe.mitre.org/data/definitions/259.html)
    More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b106_hardcoded_password_funcarg.html
-   Location: backend\api\tests.py:12:22
+   Location: backend/api/tests.py:12:22
 11	    def setUp(self):
 12	        self.user_a = User.objects.create_user(username='api_user_a', password='TestPassword123!')
 13	        self.user_b = User.objects.create_user(username='api_user_b', password='TestPassword123!')
@@ -15,87 +15,67 @@ Test results:
    Severity: Low   Confidence: Medium
    CWE: CWE-259 (https://cwe.mitre.org/data/definitions/259.html)
    More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b106_hardcoded_password_funcarg.html
-   Location: backend\api\tests.py:13:22
+   Location: backend/api/tests.py:13:22
 12	        self.user_a = User.objects.create_user(username='api_user_a', password='TestPassword123!')
 13	        self.user_b = User.objects.create_user(username='api_user_b', password='TestPassword123!')
-14	        self.categoria, _ = Categoria.objects.get_or_create(nome='Nuvem')
+14	        self.categoria, _ = Categoria.objects.get_or_create(usuario=self.user_a, nome='Nuvem')
 
 --------------------------------------------------
->> Issue: [B106:hardcoded_password_funcarg] Possible hardcoded password: 'TestPassword123!'
+>> Issue: [B106:hardcoded_password_funcarg] Possible hardcoded password: 'senha12345'
    Severity: Low   Confidence: Medium
    CWE: CWE-259 (https://cwe.mitre.org/data/definitions/259.html)
    More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b106_hardcoded_password_funcarg.html
-   Location: backend\assinaturas\tests.py:17:20
-16	    def setUp(self):
-17	        self.user = User.objects.create_user(username='teste1', password='TestPassword123!')
-18	        self.categoria, _ = Categoria.objects.get_or_create(nome='Streaming')
+   Location: backend/assinaturas/tests.py:19:23
+18	    def setUp(self):
+19	        self.usuario = User.objects.create_user(username="ana", password="senha12345")
+20	        self.categoria = Categoria.objects.create(usuario=self.usuario, nome="Streaming")
 
 --------------------------------------------------
->> Issue: [B106:hardcoded_password_funcarg] Possible hardcoded password: 'TestPassword123!'
+>> Issue: [B106:hardcoded_password_funcarg] Possible hardcoded password: 'senha12345'
    Severity: Low   Confidence: Medium
    CWE: CWE-259 (https://cwe.mitre.org/data/definitions/259.html)
    More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b106_hardcoded_password_funcarg.html
-   Location: backend\assinaturas\tests.py:47:20
-46	    def setUp(self):
-47	        self.user = User.objects.create_user(username='teste2', password='TestPassword123!')
-48	        self.categoria, _ = Categoria.objects.get_or_create(nome='Nuvem')
+   Location: backend/assinaturas/tests.py:63:16
+62	    def test_outro_usuario_pode_usar_o_mesmo_nome_de_categoria(self):
+63	        outro = User.objects.create_user(username="beto", password="senha12345")
+64	        Categoria.objects.create(usuario=outro, nome="Streaming")
 
 --------------------------------------------------
->> Issue: [B106:hardcoded_password_funcarg] Possible hardcoded password: 'TestPassword123!'
+>> Issue: [B106:hardcoded_password_funcarg] Possible hardcoded password: 'senha12345'
    Severity: Low   Confidence: Medium
    CWE: CWE-259 (https://cwe.mitre.org/data/definitions/259.html)
    More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b106_hardcoded_password_funcarg.html
-   Location: backend\assinaturas\tests.py:127:22
-126	    def setUp(self):
-127	        self.user_a = User.objects.create_user(username='usuario_a', password='TestPassword123!')
-128	        self.user_b = User.objects.create_user(username='usuario_b', password='TestPassword123!')
+   Location: backend/assinaturas/tests.py:86:23
+85	    def setUp(self):
+86	        self.usuario = User.objects.create_user(username="ana", password="senha12345")
+87	        self.outro = User.objects.create_user(username="beto", password="senha12345")
 
 --------------------------------------------------
->> Issue: [B106:hardcoded_password_funcarg] Possible hardcoded password: 'TestPassword123!'
+>> Issue: [B106:hardcoded_password_funcarg] Possible hardcoded password: 'senha12345'
    Severity: Low   Confidence: Medium
    CWE: CWE-259 (https://cwe.mitre.org/data/definitions/259.html)
    More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b106_hardcoded_password_funcarg.html
-   Location: backend\assinaturas\tests.py:128:22
-127	        self.user_a = User.objects.create_user(username='usuario_a', password='TestPassword123!')
-128	        self.user_b = User.objects.create_user(username='usuario_b', password='TestPassword123!')
-129	        self.categoria, _ = Categoria.objects.get_or_create(nome='Software')
-
---------------------------------------------------
->> Issue: [B106:hardcoded_password_funcarg] Possible hardcoded password: 'TestPassword123!'
-   Severity: Low   Confidence: Medium
-   CWE: CWE-259 (https://cwe.mitre.org/data/definitions/259.html)
-   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b106_hardcoded_password_funcarg.html
-   Location: backend\assinaturas\tests.py:161:8
-160	
-161	        self.client.login(username='usuario_b', password='TestPassword123!')
-162	        resposta = self.client.get(reverse('detalhar_assinatura', args=[assinatura_a.id_assinatura]))
-
---------------------------------------------------
->> Issue: [B106:hardcoded_password_funcarg] Possible hardcoded password: 'TestPassword123!'
-   Severity: Low   Confidence: Medium
-   CWE: CWE-259 (https://cwe.mitre.org/data/definitions/259.html)
-   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b106_hardcoded_password_funcarg.html
-   Location: backend\assinaturas\tests.py:183:8
-182	        )
-183	        self.client.login(username='usuario_a', password='TestPassword123!')
-184	        resposta = self.client.get(reverse('exportar_relatorio_csv'))
+   Location: backend/assinaturas/tests.py:87:21
+86	        self.usuario = User.objects.create_user(username="ana", password="senha12345")
+87	        self.outro = User.objects.create_user(username="beto", password="senha12345")
+88	        self.categoria = Categoria.objects.create(usuario=self.usuario, nome="Streaming")
 
 --------------------------------------------------
 
 Code scanned:
-	Total lines of code: 1100
+	Total lines of code: 1255
 	Total lines skipped (#nosec): 0
 	Total potential issues skipped due to specifically being disabled (e.g., #nosec BXXX): 0
 
 Run metrics:
 	Total issues (by severity):
 		Undefined: 0
-		Low: 8
+		Low: 6
 		Medium: 0
 		High: 0
 	Total issues (by confidence):
 		Undefined: 0
 		Low: 0
-		Medium: 8
+		Medium: 6
 		High: 0
 Files skipped (0):

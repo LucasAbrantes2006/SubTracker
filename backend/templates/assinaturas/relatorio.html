@@ -3,22 +3,27 @@
 {% block title %}Relatório | SubTracker{% endblock %}
 
 {% block content %}
-<!-- Título da página e botão que exporta os resultados para CSV. -->
+<!-- Título da página e botões de impressão e exportação CSV. -->
 <div class="d-flex justify-content-between align-items-center mb-4">
   <div>
     <h1 class="h3 fw-bold">Relatório financeiro</h1>
-    <p class="text-secondary">Projeções das assinaturas ativas por moeda.</p>
+    <p class="text-secondary">Projeções das assinaturas ativas por moeda e consolidadas em BRL.</p>
   </div>
-  <a
-    class="btn btn-outline-dark"
-    href="{% url 'assinaturas:relatorio_csv' %}?q={{ filtros.q|urlencode }}&amp;categoria={{ filtros.categoria }}&amp;status={{ filtros.status }}&amp;de={{ filtros.de }}&amp;ate={{ filtros.ate }}"
-  >
-    Exportar CSV
-  </a>
+  <div class="d-flex gap-2 nao-imprimir">
+    <button type="button" class="btn btn-outline-secondary" onclick="window.print()">
+      Imprimir
+    </button>
+    <a
+      class="btn btn-outline-dark"
+      href="{% url 'assinaturas:relatorio_csv' %}?q={{ filtros.q|urlencode }}&amp;categoria={{ filtros.categoria }}&amp;status={{ filtros.status }}&amp;de={{ filtros.de }}&amp;ate={{ filtros.ate }}"
+    >
+      Exportar CSV
+    </a>
+  </div>
 </div>
 
 <!-- Permite filtrar os dados que aparecem neste relatório. -->
-<form method="get" class="card card-body mb-4">
+<form method="get" class="card card-body mb-4 nao-imprimir">
   <div class="row g-2 align-items-end">
     <div class="col-12 col-md-4">
       <label class="form-label" for="q">Busca</label>
@@ -57,6 +62,47 @@
     </div>
   </div>
 </form>
+
+<!-- Mostra a projeção consolidada em BRL com base na cotação da AwesomeAPI. -->
+{% if info_cotacao.aviso %}
+  <div class="alert alert-warning mb-3">{{ info_cotacao.aviso }}</div>
+{% endif %}
+
+{% if projecao_brl.total_ativas %}
+  <div class="card border-success mb-4">
+    <div class="card-body">
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <div>
+          <p class="text-secondary mb-1">Projeção consolidada em BRL (estimativa)</p>
+          <div class="h3 fw-bold money text-success mb-0">
+            R$ {{ projecao_brl.gasto_mensal_brl|floatformat:2 }} / mês
+          </div>
+          <p class="text-secondary money mb-0">
+            Projeção anual estimada: R$ {{ projecao_brl.projecao_anual_brl|floatformat:2 }}
+          </p>
+        </div>
+        <div class="small text-secondary text-md-end">
+          {% if info_cotacao.taxas.USD %}
+            <div>USD → BRL: R$ {{ info_cotacao.taxas.USD|floatformat:4 }}</div>
+          {% endif %}
+          {% if info_cotacao.taxas.EUR %}
+            <div>EUR → BRL: R$ {{ info_cotacao.taxas.EUR|floatformat:4 }}</div>
+          {% endif %}
+          <div>
+            Origem da cotação:
+            {% if info_cotacao.origem == "ao_vivo" %}
+              AwesomeAPI (ao vivo)
+            {% elif info_cotacao.origem == "banco" %}
+              Última cotação salva no banco
+            {% else %}
+              Indisponível
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+{% endif %}
 
 <!-- Mostra os totais mensais e anuais, separados por moeda. -->
 <div class="row g-3 mb-4">
@@ -129,8 +175,8 @@
   </div>
 </div>
 
-<!-- Informa que moedas diferentes são mantidas separadas no cálculo. -->
+<!-- Informa que os valores originais são preservados e a conversão em BRL é estimativa. -->
 <p class="small text-secondary mt-3">
-  Os valores de moedas diferentes não são somados e não há conversão cambial.
+  Os valores originais por moeda são preservados. A projeção consolidada em BRL é uma estimativa baseada na cotação da AwesomeAPI (ou na última cotação salva em caso de indisponibilidade).
 </p>
 {% endblock %}

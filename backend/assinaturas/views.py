@@ -15,6 +15,7 @@ from django.utils.timezone import localdate
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_http_methods, require_POST
 
+from .cotacoes import buscar_cotacoes, calcular_projecao
 from .forms import AssinaturaForm, CategoriaForm
 from .models import Assinatura, Categoria
 
@@ -371,6 +372,9 @@ def relatorio(request):
             }
         )
 
+    info_cotacao = buscar_cotacoes()
+    projecao_brl = calcular_projecao(assinaturas, info_cotacao["taxas"])
+
     return render(
         request,
         "assinaturas/relatorio.html",
@@ -378,6 +382,8 @@ def relatorio(request):
             "assinaturas": assinaturas,
             "totais": projecoes,
             "por_categoria": categorias,
+            "projecao_brl": projecao_brl,
+            "info_cotacao": info_cotacao,
             "categorias": Categoria.objects.filter(usuario=request.user),
             "filtros": request.GET,
         },

@@ -45,3 +45,13 @@
 - `data_renovacao` deve ser uma data válida.
 - O relatório deve preservar o valor e a moeda originais; a conversão para BRL é uma estimativa derivada.
 - O comportamento de exclusão de categorias com assinaturas vinculadas deve ser definido antes da implementação. Recomenda-se impedir a exclusão enquanto houver dependências ou utilizar desativação lógica.
+
+## Evolução na Fase 2 (implementação em Django)
+
+Durante a implementação em `backend/assinaturas/models.py`, o modelo lógico da Fase 1 foi refinado para atender aos requisitos de autenticação, isolamento de dados por usuário e contingência da API externa:
+
+- **Chaves primárias padrão do Django (`id`):** `Categoria` e `Assinatura` utilizam o campo `BigAutoField` (`id`) como chave primária.
+- **Isolamento por usuário (`usuario`):** adicionado `ForeignKey` para o `User` padrão do Django em `Categoria` e `Assinatura` (`on_delete=CASCADE`), garantindo que cada usuário visualize e gerencie apenas seus próprios registros.
+- **Unicidade de categoria por usuário:** restrição `UniqueConstraint(Lower("nome"), "usuario")` para impedir nomes duplicados (case-insensitive) na conta do mesmo usuário, permitindo que usuários diferentes utilizem o mesmo nome.
+- **Proteção na exclusão de categoria:** `Assinatura.categoria` utiliza `on_delete=PROTECT`, impedindo a exclusão de categorias vinculadas a assinaturas (retornando aviso na interface web e HTTP `409 Conflict` na API REST).
+- **Nova tabela `Cotacao`:** criada para armazenar a última cotação consultada na AwesomeAPI (`moeda` única entre `USD` e `EUR`, `valor_brl` `DECIMAL(10,4)` e `atualizado_em` `DateTimeField`), viabilizando o fallback em caso de indisponibilidade da API externa.
