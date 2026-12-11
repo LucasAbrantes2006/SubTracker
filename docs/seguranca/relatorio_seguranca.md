@@ -2,9 +2,10 @@
 
 ## 1. Análise Estática (SAST)
 
-- **Ferramenta e versão:** Bandit `1.9.4` (Python 3.12.10)
-- **Data de execução:** 09/12/2026
-- **Alvo / escopo:** Pasta `backend/` (todo o código Python do projeto Django)
+- **Ferramenta e versão:** Bandit `1.9.4` (Python 3.12.3)
+- **Data de execução:** 10/12/2026
+- **Branch / commit base analisado:** `feat/ajustes-finais-fase2` (a partir da `main` em `f052759`)
+- **Alvo / escopo:** Pasta `backend/` (todo o código Python do projeto Django — 1.255 linhas de código analisadas)
 - **Comando inicial:** `bandit -r backend -f txt -o docs/seguranca/bandit_relatorio.txt`
 - **Relatório bruto inicial:** [`bandit_relatorio.txt`](bandit_relatorio.txt)
 
@@ -14,17 +15,17 @@
 |---|---|
 | High | 0 |
 | Medium | 0 |
-| Low | 8 |
+| Low | 6 |
 
 ### Análise e triagem
 
-- Todos os **8 achados de severidade Low** correspondem à regra `B106 (hardcoded_password_funcarg)` nos arquivos `backend/api/tests.py` e `backend/assinaturas/tests.py`.
+- Todos os **6 achados de severidade Low** correspondem à regra `B106 (hardcoded_password_funcarg)` nos arquivos `backend/api/tests.py` e `backend/assinaturas/tests.py`.
 - **Classificação:** **Falso positivo** — são senhas fictícias usadas apenas para criar usuários temporários em banco de dados em memória durante a execução dos testes automatizados (`python manage.py test`). Nenhuma senha ou credencial real está no código.
-- Nenhum achado foi identificado nos arquivos de código da aplicação (`settings.py`, `models.py`, `forms.py`, `views.py`, `cotacoes.py`, `api/views.py`, `api/serializers.py`).
+- Nenhum achado foi identificado nos arquivos de código da aplicação (`settings.py`, `models.py`, `forms.py`, `views.py`, `cotacoes.py`, `admin.py`, `api/views.py`, `api/serializers.py`).
 
 ### Verificação posterior (código de produção)
 
-Executamos uma segunda varredura focada apenas no código da aplicação (excluindo os arquivos de teste):
+Executamos uma segunda varredura focada apenas no código da aplicação (excluindo os arquivos de teste — 1.018 linhas analisadas):
 
 - **Comando:** `bandit -r backend --exclude backend/api/tests.py,backend/assinaturas/tests.py -f txt -o docs/seguranca/bandit_producao.txt`
 - **Relatório bruto:** [`bandit_producao.txt`](bandit_producao.txt)

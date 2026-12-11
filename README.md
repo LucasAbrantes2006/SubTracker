@@ -90,7 +90,7 @@ O SubTracker não se conecta a banco nem a cartão. Ele serve para organização
 
 ## 3. Demonstração
 
-Ainda não há versão executável. Os protótipos das telas principais estão em [`docs/prototipos/`](docs/prototipos/).
+A aplicação web, o painel administrativo e a API REST (com Swagger/Redoc) já estão implementados e executáveis localmente (ver seção [8. Como executar](#8-como-executar)). Os protótipos iniciais das telas também estão preservados em [`docs/prototipos/`](docs/prototipos/).
 
 | Tela | Descrição |
 | --- | --- |
@@ -166,10 +166,13 @@ Detalhes em [`docs/arquitetura/arquitetura.md`](docs/arquitetura/arquitetura.md)
 | --- | --- | --- | --- |
 | `GET` | `/api/assinaturas/` | Lista as assinaturas do usuário | 200 |
 | `POST` | `/api/assinaturas/` | Cadastra uma nova assinatura | 201 / 400 |
-| `GET` | `/api/assinaturas/{id_assinatura}/` | Mostra os dados de uma assinatura | 200 |
-| `PUT` | `/api/assinaturas/{id_assinatura}/` | Atualiza uma assinatura existente | 200 / 404 |
-| `DELETE` | `/api/assinaturas/{id_assinatura}/` | Exclui uma assinatura | 204 |
+| `GET` | `/api/assinaturas/{id}/` | Mostra os dados de uma assinatura | 200 |
+| `PUT` | `/api/assinaturas/{id}/` | Atualiza uma assinatura existente | 200 / 404 |
+| `DELETE` | `/api/assinaturas/{id}/` | Exclui uma assinatura | 204 |
+| `POST` | `/api/assinaturas/{id}/desativar/` | Desativa uma assinatura ativa | 200 / 404 |
+| `GET` | `/api/categorias/` | Lista as categorias do usuário | 200 |
 | `GET` | `/api/relatorios/projecao/` | Retorna total de assinaturas ativas, gasto mensal em BRL e projeção anual | 200 |
+| `GET` | `/api/usuario/me/` | Retorna os dados do usuário autenticado | 200 |
 
 Exemplo de resposta da projeção:
 
@@ -212,13 +215,11 @@ Plano de integração com a AwesomeAPI: [`docs/api/plano_integracao.md`](docs/ap
 | --- | --- |
 | `README.md` | Apresentação do projeto e instruções |
 | `images/` | Logotipo e imagens usadas no README |
-| `backend/` | Código Django, ainda vazio na Fase 1 |
-| `docs/` | Toda a documentação da Fase 1 |
+| `backend/` | Projeto Django (`subtracker/`, `assinaturas/`, `api/`, `templates/`, `static/`) |
+| `docs/` | Documentação da Fase 1 e relatórios de segurança em `docs/seguranca/` |
 | `docs/modelagem/diagramas/` | Arquivos editáveis dos diagramas e as versões exportadas |
-| `requirements/` | Lista de dependências |
-| `tests/` | Testes automatizados e roteiros de teste |
-
-Na Fase 2 serão criadas as pastas `docs/seguranca/` (relatórios SAST e DAST) e o arquivo `.env.example`.
+| `requirements/` | Lista de dependências (`requirements.txt`) |
+| `tests/` | Roteiro de testes manuais (`roteiro_testes.md`) e coleção de requisições (`requisicoes_api.http`) |
 
 ---
 
@@ -367,6 +368,7 @@ Cada integrante faz commits com a própria conta, para que a contribuição de t
 
 | Versão | Data | Descrição |
 | --- | --- | --- |
+| `1.0.0` | 10/12/2026 | Implementação da Fase 2: projeto Django completo, CRUD, autenticação, relatório em BRL, API REST com JWT/Swagger, testes automatizados e SAST |
 | `0.1.0` | 08/10/2026 | Entrega da Fase 1: documentação, diagramas, protótipos e identidade visual |
 | `0.0.1` | 08/10/2026 | Criação do repositório a partir do template e estrutura de pastas |
 

@@ -1,4 +1,4 @@
-<!doctype html>
+{% load static %}<!doctype html>
 <html lang="pt-br">
   <head>
     <!-- Define os dados básicos e carrega o Bootstrap e a fonte do site. -->
@@ -9,6 +9,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
 
     <!-- Ajustes simples para usar as cores da identidade visual do SubTracker. -->
     <style>
@@ -40,10 +41,12 @@
   </head>
   <body>
     <!-- Menu principal, exibido quando a pessoa entra na conta. -->
-    <nav class="navbar navbar-expand-lg navbar-dark">
+    <nav class="navbar navbar-expand-lg navbar-dark nao-imprimir">
       <div class="container-fluid content">
         {% if user.is_authenticated %}
-          <a class="navbar-brand" href="{% url 'assinaturas:dashboard' %}">SubTracker</a>
+          <a class="navbar-brand d-flex align-items-center" href="{% url 'assinaturas:dashboard' %}">
+            <img src="{% static 'img/logo-dark.svg' %}" alt="SubTracker" height="28">
+          </a>
           <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menu" aria-label="Abrir menu">
             <span class="navbar-toggler-icon"></span>
           </button>
@@ -60,7 +63,9 @@
             </form>
           </div>
         {% else %}
-          <a class="navbar-brand" href="{% url 'assinaturas:login' %}">SubTracker</a>
+          <a class="navbar-brand d-flex align-items-center" href="{% url 'assinaturas:login' %}">
+            <img src="{% static 'img/logo-dark.svg' %}" alt="SubTracker" height="28">
+          </a>
         {% endif %}
       </div>
     </nav>
