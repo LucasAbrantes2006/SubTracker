@@ -16,6 +16,15 @@ class AssinaturaForm(forms.ModelForm):
             "categoria",
             "status",
         ]
+        labels = {
+            "nome_servico": "Nome do serviço",
+            "valor": "Valor",
+            "moeda": "Moeda",
+            "ciclo_cobranca": "Ciclo de cobrança",
+            "data_renovacao": "Data de renovação",
+            "categoria": "Categoria",
+            "status": "Assinatura ativa",
+        }
         widgets = {
             "nome_servico": forms.TextInput(attrs={"class": "form-control"}),
             "valor": forms.NumberInput(
@@ -51,6 +60,9 @@ class CategoriaForm(forms.ModelForm):
     class Meta:
         model = Categoria
         fields = ["nome"]
+        labels = {
+            "nome": "Nome",
+        }
         widgets = {
             "nome": forms.TextInput(attrs={"class": "form-control"}),
         }

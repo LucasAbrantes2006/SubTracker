@@ -16,8 +16,9 @@ class Categoria(models.Model):
         settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE,
         related_name="categorias_assinaturas",
+        verbose_name="Usuário",
     )
-    nome = models.CharField(max_length=100)
+    nome = models.CharField("Nome", max_length=100)
 
     class Meta:
         # Ordena as categorias pelo nome e evita nomes repetidos para a mesma pessoa.
@@ -55,6 +56,7 @@ class Assinatura(models.Model):
         settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE,
         related_name="assinaturas",
+        verbose_name="Usuário",
     )
 
     # Impede que uma categoria seja excluída enquanto estiver em uso.
@@ -62,23 +64,28 @@ class Assinatura(models.Model):
         Categoria,
         on_delete=models.PROTECT,
         related_name="assinaturas",
+        verbose_name="Categoria",
     )
 
     # Campos preenchidos no cadastro da assinatura.
-    nome_servico = models.CharField(max_length=150)
+    nome_servico = models.CharField("Nome do serviço", max_length=150)
     valor = models.DecimalField(
+        "Valor",
         max_digits=10,
         decimal_places=2,
         validators=[MinValueValidator(0.01)],
     )
-    moeda = models.CharField(max_length=3, choices=Moeda.choices, default=Moeda.BRL)
+    moeda = models.CharField(
+        "Moeda", max_length=3, choices=Moeda.choices, default=Moeda.BRL
+    )
     ciclo_cobranca = models.CharField(
+        "Ciclo de cobrança",
         max_length=20,
         choices=Ciclo.choices,
         default=Ciclo.MENSAL,
     )
-    status = models.BooleanField(default=True)
-    data_renovacao = models.DateField()
+    status = models.BooleanField("Ativa", default=True)
+    data_renovacao = models.DateField("Data de renovação")
 
     class Meta:
         # Mostra primeiro as cobranças que vencem mais cedo.
@@ -107,14 +114,17 @@ class Cotacao(models.Model):
         EUR = "EUR", "Euro (EUR)"
 
     # Guarda uma única cotação por moeda, atualizada a cada consulta.
-    moeda = models.CharField(max_length=3, choices=Moeda.choices, unique=True)
+    moeda = models.CharField(
+        "Moeda", max_length=3, choices=Moeda.choices, unique=True
+    )
     # Quanto vale 1 unidade da moeda, em reais.
     valor_brl = models.DecimalField(
+        "Valor em BRL",
         max_digits=10,
         decimal_places=4,
         validators=[MinValueValidator(0.0001)],
     )
-    atualizado_em = models.DateTimeField(auto_now=True)
+    atualizado_em = models.DateTimeField("Atualizado em", auto_now=True)
 
     class Meta:
         # Mostra as cotações em ordem de moeda.
