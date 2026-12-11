@@ -5,6 +5,10 @@ from django.core.validators import MinValueValidator
 from django.db import models
 from django.db.models.functions import Lower
 
+# Define a estrutura dos dados armazenados no banco 
+    # Categoria: nome, pessoa que criou
+    # Assinatura: moeda, valor, ciclo de cobrança
+    # Cotacao: moeda, valor, data da ultima atualização
 
 # Guarda as categorias que cada pessoa cria para organizar suas assinaturas.
 class Categoria(models.Model):

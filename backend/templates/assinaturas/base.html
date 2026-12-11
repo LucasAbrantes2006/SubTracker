@@ -43,7 +43,7 @@
     <!-- Menu principal, exibido quando a pessoa entra na conta. -->
     <nav class="navbar navbar-expand-lg navbar-dark nao-imprimir">
       <div class="container-fluid content">
-        {% if user.is_authenticated %}
+        {% if user.is_authenticated %}    <!-- mostra o menu para quem está autenticado -->
           <a class="navbar-brand d-flex align-items-center" href="{% url 'assinaturas:dashboard' %}">
             <img src="{% static 'img/logo-dark.svg' %}" alt="SubTracker" height="28">
           </a>
@@ -62,7 +62,7 @@
               <button class="btn btn-outline-light btn-sm" type="submit">Sair</button>
             </form>
           </div>
-        {% else %}
+        {% else %}    <!-- caso não esteja autenticado abre o login -->
           <a class="navbar-brand d-flex align-items-center" href="{% url 'assinaturas:login' %}">
             <img src="{% static 'img/logo-dark.svg' %}" alt="SubTracker" height="28">
           </a>
@@ -70,7 +70,7 @@
       </div>
     </nav>
 
-    <!-- Mostra mensagens de sucesso ou erro e o conteúdo da página. -->
+    <!-- Mostra mensagens de sucesso ou erro da view na página. -->
     <main class="container-fluid content py-4 px-3 px-lg-4">
       {% for message in messages %}
         <div class="alert {% if message.tags == 'error' %}alert-danger{% else %}alert-{{ message.tags|default:'info' }}{% endif %}">

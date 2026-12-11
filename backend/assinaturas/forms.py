@@ -1,4 +1,4 @@
-from django import forms
+from django import forms    # importa o ModelForm, recurso do Django que cria formulários a partir de modelos
 
 from .models import Assinatura, Categoria
 
@@ -7,7 +7,7 @@ from .models import Assinatura, Categoria
 class AssinaturaForm(forms.ModelForm):
     class Meta:
         model = Assinatura
-        fields = [
+        fields = [    # define o modelo usado no formulário (fields)
             "nome_servico",
             "valor",
             "moeda",
