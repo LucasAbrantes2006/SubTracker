@@ -16,7 +16,6 @@
 **Disciplina:** Desenvolvimento Web  
 **Turma / Semestre:** 2026.2  
 **Professor:** Felippe Pires Ferreira  
-**Status do projeto:** Fase 2 (implementação, testes e segurança)
 
 ---
 
@@ -227,10 +226,10 @@ Plano de integração com a AwesomeAPI: [`docs/api/plano_integracao.md`](docs/ap
 
 | Nome | Matrícula | Função no projeto |
 | --- | --- | --- |
-| Lucas Abrantes | 22504836 | Infraestrutura e identidade visual: repositório, estrutura de pastas, README e identidade |
-| Daniel Scartezini | 22502206 | Documento de visão, protótipos e planejamento |
-| Guilherme Soato | 22507559 | Casos de uso e modelo de dados (DER) |
-| Eduardo Rocha | 22500824 | Arquitetura, contrato da API REST e integração externa |
+| Lucas Abrantes | 22504836 |Estrutura base do Django dependências, identidade visual, relatório SAST e README.md |
+| Daniel Scartezini | 22502206 | Telas e interface web, views, CRUD, urls e templates Bootsrap |
+| Guilherme Soato | 22507559 | Modelagem e banco, migrations, testes unitários |
+| Eduardo Rocha | 22500824 | Integração externa com a AwesomeAPI, API REST completa, Serializers, JWT, Swagger  |
 
 **Professor responsável:** Felippe Pires Ferreira
 
