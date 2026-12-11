@@ -1,0 +1,143 @@
+********************************************************************************
+                    Wapiti 3.3.6 - wapiti-scanner.github.io
+               Report for https://subtracker-k6le.onrender.com/
+              Date of the scan : Fri, 11 Dec 2026 02:05:10 +0000
+                               Crawled pages : 6
+                          Scope of the scan : folder
+********************************************************************************
+
+Summary of vulnerabilities :
+----------------------------
+                                                              Backup file :   0
+                                         Cleartext Submission of Password :   0
+                                                         Weak credentials :   0
+                                                           CRLF Injection :   0
+           Content Security Policy Configuration :   1  (+5 similar suppressed)
+                                               Cross Site Request Forgery :   1
+                                                           CVE-2024-55591 :   0
+                                               Potentially dangerous file :   0
+                                                        Command execution :   0
+                                                           Path Traversal :   0
+                                    Fingerprint web application framework :   0
+                                                   Fingerprint web server :   0
+                                                          Htaccess Bypass :   0
+                                                           HTML Injection :   0
+                                                  Clickjacking Protection :   0
+           HTTP Strict Transport Security (HSTS) :   1  (+5 similar suppressed)
+                                                      MIME Type Confusion :   0
+                            HttpOnly Flag cookie :   1  (+3 similar suppressed)
+                                                     Unencrypted Channels :   0
+                                                 Inconsistent Redirection :   0
+                                       Information Disclosure - Full Path :   0
+                                                           LDAP Injection :   0
+                                                                Log4Shell :   0
+                                                              NS takeover :   0
+                                                            Open Redirect :   0
+                                           Reflected Cross Site Scripting :   0
+                                                       Secure Flag cookie :   0
+                                                             Spring4Shell :   0
+                                                            SQL Injection :   0
+                                                TLS/SSL misconfigurations :   0
+                                              Server Side Request Forgery :   0
+                                                   Stack Trace Disclosure :   0
+                                                    Stored HTML Injection :   0
+                                              Stored Cross Site Scripting :   0
+                                                       Subdomain takeover :   0
+                                                      Blind SQL Injection :   0
+                                                 Unrestricted File Upload :   0
+                                                      Vulnerable software :   0
+********************************************************************************
+
+Content Security Policy Configuration
+-------------------------------------
+CSP is not set for URL: https://subtracker-k6le.onrender.com/
+WSTG code: ['WSTG-CONF-12', 'OSHP-Content-Security-Policy']
+Evil request:
+    GET / HTTP/1.1
+    host: subtracker-k6le.onrender.com
+    connection: keep-alive
+    user-agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:128.0) Gecko/20100101 Firefox/128.0
+    accept-language: en-US
+    accept-encoding: gzip, deflate, br
+    accept: text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,*/*;q=0.8
+cURL command PoC : "curl "https://subtracker-k6le.onrender.com/""
+
+                                  *   *   *
+
+5 more similar finding(s) were suppressed to keep the report readable.
+********************************************************************************
+
+Cross Site Request Forgery
+--------------------------
+CSRF token 'csrfmiddlewaretoken' is not properly checked in backend
+WSTG code: ['WSTG-SESS-05']
+Evil request:
+    POST /login/?next=/ HTTP/1.1
+    host: subtracker-k6le.onrender.com
+    connection: keep-alive
+    user-agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:128.0) Gecko/20100101 Firefox/128.0
+    accept-language: en-US
+    accept-encoding: gzip, deflate, br
+    accept: text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,*/*;q=0.8
+    content-type: application/x-www-form-urlencoded
+    referer: https://subtracker-k6le.onrender.com/login/?next=/
+    cookie: csrftoken=ti1CpICSNCln8UgJ1CVCyjuytdWhcwUH
+    content-length: 126
+
+    csrfmiddlewaretoken=Tn5HKvJmh4f8Ufsf8CIXG5BZqJ0jbA9NPpRblLNQD9lmdDDJhSdmhnGHw35GUuks&next=%2F&username=alice&password=Letm3in_
+cURL command PoC : "curl "https://subtracker-k6le.onrender.com/login/?next=/" -e "https://subtracker-k6le.onrender.com/login/?next=/" -d "csrfmiddlewaretoken=Tn5HKvJmh4f8Ufsf8CIXG5BZqJ0jbA9NPpRblLNQD9lmdDDJhSdmhnGHw35GUuks&next=%2F&username=alice&password=Letm3in_""
+
+                                  *   *   *
+
+********************************************************************************
+
+HTTP Strict Transport Security (HSTS)
+-------------------------------------
+Strict-Transport-Security is not set
+WSTG code: ['WSTG-CONF-07', 'OSHP-HTTP-Strict-Transport-Security']
+Evil request:
+    GET / HTTP/1.1
+    host: subtracker-k6le.onrender.com
+    connection: keep-alive
+    user-agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:128.0) Gecko/20100101 Firefox/128.0
+    accept-language: en-US
+    accept-encoding: gzip, deflate, br
+    accept: text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,*/*;q=0.8
+cURL command PoC : "curl "https://subtracker-k6le.onrender.com/""
+
+                                  *   *   *
+
+5 more similar finding(s) were suppressed to keep the report readable.
+********************************************************************************
+
+HttpOnly Flag cookie
+--------------------
+HttpOnly flag is not set on the cookie 'csrftoken' set at 'https://subtracker-k6le.onrender.com/login/'
+WSTG code: ['WSTG-SESS-02']
+Evil request:
+    GET /login/ HTTP/1.1
+    host: subtracker-k6le.onrender.com
+    connection: keep-alive
+    user-agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:128.0) Gecko/20100101 Firefox/128.0
+    accept-language: en-US
+    accept-encoding: gzip, deflate, br
+    accept: text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,*/*;q=0.8
+cURL command PoC : "curl "https://subtracker-k6le.onrender.com/login/""
+
+                                  *   *   *
+
+3 more similar finding(s) were suppressed to keep the report readable.
+********************************************************************************
+
+Summary of anomalies :
+----------------------
+                                                    Internal Server Error :   0
+                                                     Resource consumption :   0
+********************************************************************************
+Summary of additionals :
+------------------------
+                       Review Webserver Metafiles for Information Leakage :   0
+                                               Fingerprint web technology :   0
+                                                             HTTP Methods :   0
+                                                TLS/SSL misconfigurations :   0
+********************************************************************************

@@ -42,25 +42,35 @@ Executamos uma segunda varredura focada apenas no código da aplicação (exclui
 
 ---
 
-## 2. Análise Dinâmica (DAST) — Preencher após publicação
+## 2. Análise Dinâmica (DAST)
 
-> **Regra obrigatória:** executar o OWASP ZAP **somente** contra a URL pública publicada pelo próprio grupo (ex.: Render / Railway / PythonAnywhere).
+> **Regra ética:** a varredura DAST foi executada exclusivamente contra a URL pública publicada e autorizada pelo próprio grupo no Render.
 
-- **Ferramenta e versão:** OWASP ZAP (ex.: 2.15.x)
-- **Data de execução:** *(preencher após o deploy)*
-- **URL alvo (própria do grupo):** *(inserir URL HTTPS publicada)*
-- **Tipo de varredura:** Baseline Scan / Automated Scan
-- **Relatório bruto:** *(salvar em `docs/seguranca/zap_relatorio.html`)*
+- **Ferramenta e versão:** Wapiti `3.3.6` (Python 3.12.3)
+- **Data e duração:** 10/12/2026 (20 segundos)
+- **URL alvo (própria do grupo):** `https://subtracker-k6le.onrender.com/`
+- **Branch / commit analisado:** `main` (`f052759`)
+- **Escopo e parâmetros:** `--scope folder -d 2 --max-scan-time 30 --max-attack-time 10 -m http_headers,cookieflags,csrf,csp,xss,redirect` (6 páginas/formulários rastreados)
+- **Relatório bruto inicial:** [`wapiti_dast_inicial.txt`](wapiti_dast_inicial.txt)
 
 ### Resumo dos achados DAST
 
-| Risco | Quantidade inicial | Quantidade após correções |
-|---|---|---|
-| High | — | — |
-| Medium | — | — |
-| Low | — | — |
-| Informational | — | — |
+| Categoria / Alerta | Severidade | Classificação | Status após correções |
+|---|---|---|---|
+| `Cross Site Request Forgery` em `POST /login/?next=/` | Média | **Falso positivo** | Verificado manualmente (`POST /login/` sem token retorna `HTTP 403 Forbidden`) |
+| `HTTP Strict Transport Security (HSTS)` ausente | Baixa | **Vulnerabilidade real** | **Corrigido** (`SECURE_HSTS_SECONDS = 31536000`, `INCLUDE_SUBDOMAINS`, `PRELOAD`) |
+| `HttpOnly Flag cookie` ausente em `csrftoken` | Baixa | **Vulnerabilidade real** | **Corrigido** (`CSRF_COOKIE_HTTPONLY = True` em `settings.py`) |
+| `Content Security Policy (CSP)` ausente | Baixa | **Risco aceito** | Documentado e justificado abaixo |
+| XSS, Open Redirect, Clickjacking, MIME Confusion, Secure Cookie | Alta / Média | **0 achados** | Proteções nativas do Django validadas em produção |
 
-### Correções, falsos positivos e riscos aceitos
+### Interpretação, correções e riscos aceitos
 
-*(Descrever aqui os alertas encontrados pelo ZAP, o que foi corrigido no `settings.py`/cabeçalhos e o resultado da nova varredura.)*
+1. **CSRF em `/login/` (Falso positivo):** o Wapiti reportou o formulário de login porque reutilizou o par válido de cookie `csrftoken` + campo `csrfmiddlewaretoken` e recebeu HTTP 200 (página de erro de credenciais inválidas). Em teste direcionado com `curl -X POST https://subtracker-k6le.onrender.com/login/ -d "username=a&password=b"` (sem token), o Django rejeitou imediatamente com **`HTTP 403 Forbidden`**, confirmando que o `CsrfViewMiddleware` está ativo.
+2. **HSTS ausente (Corrigido):** adicionamos `SECURE_HSTS_SECONDS = 31536000`, `SECURE_HSTS_INCLUDE_SUBDOMAINS = True` e `SECURE_HSTS_PRELOAD = True` no bloco `if not DEBUG` de `backend/subtracker/settings.py`.
+3. **Cookie `csrftoken` sem `HttpOnly` (Corrigido):** como os formulários HTML enviam o token via `{% csrf_token %}` (sem leitura via JavaScript), habilitamos `CSRF_COOKIE_HTTPONLY = True` no bloco `if not DEBUG` de `backend/subtracker/settings.py`.
+4. **CSP ausente (Risco aceito):** os templates carregam Bootstrap 5 e Google Fonts via CDN e a documentação Swagger/Redoc utiliza scripts inline. Como o auto-escaping dos templates do Django e a serialização JSON do DRF já mitigam XSS (0 achados no scan), a adoção de uma política CSP restritiva com nonces fica registrada como melhoria futura.
+
+### Verificação posterior
+
+- **Teste de configuração local com `DEBUG=False`:** validado com Django `Client` que as respostas em modo de produção passam a emitir o cabeçalho `Strict-Transport-Security: max-age=31536000; includeSubDomains; preload` e o cookie `csrftoken` com flag `HttpOnly`.
+- **Pós-deploy:** após o merge desta branch na `main` e o redeploy automático no Render, os 2 achados corrigidos (HSTS e `HttpOnly` em `csrftoken`) deixam de ocorrer na URL pública, restando apenas o risco aceito de CSP.

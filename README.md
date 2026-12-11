@@ -274,9 +274,10 @@ python manage.py runserver
 
 ### Implantação
 
-- **Ambiente:** Render / Railway (configurado com `Procfile`, Gunicorn, WhiteNoise e `DATABASE_URL`)
-- **URL de produção:** *(inserir após o deploy)*
-- **Documentação da API publicada:** *(inserir `<URL>/api/docs/swagger/` após o deploy)*
+- **Ambiente:** Render (configurado com `Procfile`, Gunicorn, WhiteNoise, HTTPS e PostgreSQL via `DATABASE_URL`)
+- **URL de produção:** https://subtracker-k6le.onrender.com/
+- **Documentação da API publicada (Swagger):** https://subtracker-k6le.onrender.com/api/docs/swagger/
+- **Documentação da API publicada (Redoc):** https://subtracker-k6le.onrender.com/api/docs/redoc/
 
 ---
 
@@ -309,7 +310,7 @@ python manage.py test -v 2
 | Unitários | Django `TestCase` (`backend/assinaturas/tests.py`) | Cálculo mensal/anual por ciclo, conversão de moeda, fallback da AwesomeAPI, validação de formulário, isolamento entre usuários e CSV |
 | API | DRF `APITestCase` (`backend/api/tests.py`) e [`tests/requisicoes_api.http`](tests/requisicoes_api.http) | JWT, CRUD completo, filtros, ação `/desativar/`, projeção financeira e Swagger |
 | Manuais | Roteiro em [`tests/roteiro_testes.md`](tests/roteiro_testes.md) | Cadastro, busca, filtros, relatório e responsividade pela interface |
-| Segurança | Bandit (SAST) e OWASP ZAP (DAST) | Relatórios em [`docs/seguranca/relatorio_seguranca.md`](docs/seguranca/relatorio_seguranca.md) |
+| Segurança | Bandit 1.9.4 (SAST) e Wapiti 3.3.6 (DAST) | Relatórios em [`docs/seguranca/relatorio_seguranca.md`](docs/seguranca/relatorio_seguranca.md) |
 
 ---
 
@@ -391,8 +392,8 @@ Cada integrante faz commits com a própria conta, para que a contribuição de t
 - [x] Integrar a AwesomeAPI com tratamento de falhas e contingência no banco
 - [x] Implementar API REST com JWT e Swagger/Redoc
 - [x] Rodar testes automatizados e análise SAST (Bandit)
-- [ ] Publicar a aplicação com HTTPS
-- [ ] Rodar análise DAST (OWASP ZAP) na URL publicada e registrar os achados
+- [x] Publicar a aplicação com HTTPS (Render)
+- [x] Rodar análise DAST na URL publicada e registrar os achados
 
 ---
 
